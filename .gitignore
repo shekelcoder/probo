@@ -22,3 +22,10 @@ pkg/server/api/*/v1/schema.graphql
 cfg/dev_local.yaml
 cfg/dev.yaml
 .env
+contrib/dkt-docker-vm/oauth2-signing-key.pem
+contrib/dkt-docker-vm/seed-superadmin.env
+contrib/dkt-docker-vm/soc2/state.json
+contrib/dkt-docker-vm/soc2/exports/
+# Org-specific operator notes / evidence that shouldn't go to the public repo.
+contrib/dkt-docker-vm/HANDOFF.md
+contrib/dkt-docker-vm/soc2/evidence-manifest.json
