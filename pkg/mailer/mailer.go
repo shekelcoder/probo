@@ -22,6 +22,7 @@ import (
 	"fmt"
 	"net"
 	"net/smtp"
+	"strings"
 	"time"
 
 	"github.com/jhillyerd/enmime"
@@ -312,6 +313,19 @@ func (h *sendingHandler) sendMail(ctx context.Context, to []string, msg []byte) 
 		return fmt.Errorf("SMTP client creation error: %w", err)
 	}
 	defer func() { _ = c.Quit() }()
+
+	// Announce ourselves with the sender's domain rather than Go's default
+	// "localhost". Real SMTP relays (Gmail, SES) reject EHLO localhost
+	// with 421 Try again later. The domain is taken from the sender email
+	// address — it does not need to resolve in DNS, just be a syntactically
+	// valid FQDN the operator controls.
+	heloDomain := "localhost"
+	if at := strings.LastIndex(h.senderEmail, "@"); at != -1 && at+1 < len(h.senderEmail) {
+		heloDomain = h.senderEmail[at+1:]
+	}
+	if err := c.Hello(heloDomain); err != nil {
+		return fmt.Errorf("HELO/EHLO error: %w", err)
+	}
 
 	if h.smtp.TLSRequired {
 		if err := c.StartTLS(&tls.Config{ServerName: host}); err != nil {
