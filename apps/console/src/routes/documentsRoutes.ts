@@ -39,6 +39,14 @@ const documentTabs = (prefix: string) => {
       Component: Fragment,
     },
     {
+      path: `${prefix}preview`,
+      Fallback: LinkCardSkeleton,
+      Component: lazy(
+        () =>
+          import("#/pages/organizations/documents/preview/DocumentPreviewPage"),
+      ),
+    },
+    {
       path: `${prefix}description`,
       Fallback: LinkCardSkeleton,
       Component: lazy(

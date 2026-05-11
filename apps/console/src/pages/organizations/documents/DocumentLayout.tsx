@@ -248,6 +248,7 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
         />
 
         <Tabs>
+          <TabLink to={`${urlPrefix}/preview`}>{__("Preview")}</TabLink>
           <TabLink to={`${urlPrefix}/description`}>{__("Description")}</TabLink>
           <TabLink to={`${urlPrefix}/controls`}>
             {__("Controls")}
@@ -282,6 +283,8 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
             approvalRequestedAt,
             versionChangedAt,
             isEditable,
+            currentVersionId: currentVersion.id,
+            currentVersionTitle: currentVersion.title,
           }}
         />
       </div>

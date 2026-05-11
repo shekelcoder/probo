@@ -28,6 +28,7 @@ import { Suspense, useEffect } from "react";
 import { useLazyLoadQuery } from "react-relay";
 
 import type { EvidenceGraphFileQuery } from "#/__generated__/core/EvidenceGraphFileQuery.graphql";
+import { PDFPreview } from "#/components/documents/PDFPreview";
 import { evidenceFileQuery } from "#/hooks/graph/EvidenceGraph";
 
 type Props = {
@@ -151,11 +152,12 @@ function EvidencePreviewContent({
     );
   } else if (evidence.file.mimeType?.includes("pdf")) {
     preview = (
-      <iframe
-        src={evidence.file.downloadUrl}
-        className="w-full h-[70vh]"
-        title={evidence.file.fileName}
-      />
+      <div className="h-[70vh] w-full overflow-hidden rounded border border-border-solid">
+        <PDFPreview
+          src={evidence.file.downloadUrl}
+          name={evidence.file.fileName}
+        />
+      </div>
     );
   } else {
     preview = (
