@@ -130,7 +130,7 @@ function DocumentApprovalsPageContent(props: {
 
       {pastQuorums.length > 0 && (
         <div className="space-y-4">
-          <h3 className="text-sm font-medium text-txt-secondary">{__("Previous approval requests")}</h3>
+          <h3 className="text-sm font-medium text-txt-secondary">{__("Previous review requests")}</h3>
           {pastQuorums.map(({ node: quorum }) => (
             <div key={quorum.id} className="border border-border-solid rounded-lg p-4">
               <div className="flex items-center gap-2 mb-3">

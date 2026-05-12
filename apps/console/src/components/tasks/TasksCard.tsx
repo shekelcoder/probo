@@ -15,6 +15,7 @@
 import { formatDate, formatDuration, formatError, promisifyMutation } from "@probo/helpers";
 import { useTranslate } from "@probo/i18n";
 import {
+  Avatar,
   Button,
   Card,
   IconArrowCornerDownLeft,
@@ -22,7 +23,9 @@ import {
   IconCircleProgress,
   IconPencil,
   IconTrashCan,
+  Option,
   PriorityLevel,
+  Select,
   TabBadge,
   TabItem,
   Tabs,
@@ -31,7 +34,7 @@ import {
   useDialogRef,
   useToast,
 } from "@probo/ui";
-import { Fragment, type ReactNode, useRef, useState, useTransition } from "react";
+import { Fragment, type ReactNode, useMemo, useRef, useState, useTransition } from "react";
 import {
   graphql,
   readInlineData,
@@ -47,6 +50,7 @@ import type {
   TaskFormDialogUpdateMutation,
   TaskPriority,
 } from "#/__generated__/core/TaskFormDialogUpdateMutation.graphql";
+import type { TasksCard_assigneeTask$key } from "#/__generated__/core/TasksCard_assigneeTask.graphql";
 import type { TasksCard_task$key } from "#/__generated__/core/TasksCard_task.graphql";
 import type { TasksCard_TaskRowFragment$key } from "#/__generated__/core/TasksCard_TaskRowFragment.graphql";
 import type { TasksCardDeleteMutation } from "#/__generated__/core/TasksCardDeleteMutation.graphql";
@@ -106,6 +110,19 @@ function readTask(key: TasksCard_task$key) {
   return readInlineData(taskInlineFragment, key);
 }
 
+const taskAssigneeInlineFragment = graphql`
+  fragment TasksCard_assigneeTask on Task @inline {
+    assignedTo {
+      id
+      fullName
+    }
+  }
+`;
+
+function readTaskAssignee(key: TasksCard_assigneeTask$key) {
+  return readInlineData(taskAssigneeInlineFragment, key);
+}
+
 const organizationTasksFragment = graphql`
   fragment TasksCardOrganizationFragment on Organization
   @refetchable(queryName: "TasksCardOrganizationQuery")
@@ -129,6 +146,7 @@ const organizationTasksFragment = graphql`
       edges @required(action: THROW) {
         node {
           ...TasksCard_task
+          ...TasksCard_assigneeTask
           ...TaskFormDialogFragment
           ...TasksCard_TaskRowFragment
         }
@@ -184,6 +202,7 @@ export function TasksCard({ tasks, connectionId, canReorder, refetch }: Props) {
   const [, startTransition] = useTransition();
 
   const { toast } = useToast();
+  const [assigneeFilter, setAssigneeFilter] = useState("ALL");
   const [draggedId, setDraggedId] = useState<string | null>(null);
   const [previewOrder, setPreviewOrder] = useState<string[] | null>(null);
   const [dropTargetState, setDropTargetState] = useState<string | null>(null);
@@ -209,13 +228,38 @@ export function TasksCard({ tasks, connectionId, canReorder, refetch }: Props) {
     ...stateHashes,
   ] as const;
 
+  const assigneeOptions = useMemo<Array<{ id: string; fullName: string }>>(() => {
+    const assignees = new Map<string, string>();
+    for (const { node } of tasks) {
+      const assignee = readTaskAssignee(node).assignedTo;
+      if (assignee) {
+        assignees.set(assignee.id, assignee.fullName);
+      }
+    }
+    return [...assignees.entries()]
+      .map(([id, fullName]) => ({ id, fullName }))
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  }, [tasks]);
+
+  const assigneeFilteredTasks = assigneeFilter === "ALL"
+    ? tasks
+    : tasks.filter(({ node }) => {
+        const assignee = readTaskAssignee(node).assignedTo;
+        return assigneeFilter === "UNASSIGNED"
+          ? !assignee
+          : assignee?.id === assigneeFilter;
+      });
+
   const tasksPerHash = new Map<string, typeof tasks>([
-    ...stateHashes.map(h => [h.hash, tasks?.filter(({ node }) => readTask(node).state === h.state)] as const),
-    ["", tasks],
+    ...stateHashes.map(h => [
+      h.hash,
+      assigneeFilteredTasks?.filter(({ node }) => readTask(node).state === h.state),
+    ] as const),
+    ["", assigneeFilteredTasks],
   ]);
 
   const filteredTasks = tasksPerHash.get(hash) ?? [];
-  const canDrag = !!canReorder;
+  const canDrag = !!canReorder && assigneeFilter === "ALL";
 
   // Get the task list for a given state section.
   const sectionTasks = (state: string) =>
@@ -411,6 +455,23 @@ export function TasksCard({ tasks, connectionId, canReorder, refetch }: Props) {
           )
         : (
             <Card>
+              <div className="px-6 py-4 border-b border-border-solid">
+                <Select
+                  value={assigneeFilter}
+                  onValueChange={setAssigneeFilter}
+                  placeholder={__("All assignees")}
+                  className="max-w-64"
+                >
+                  <Option value="ALL">{__("All assignees")}</Option>
+                  <Option value="UNASSIGNED">{__("Unassigned")}</Option>
+                  {assigneeOptions.map(assignee => (
+                    <Option key={assignee.id} value={assignee.id}>
+                      <Avatar name={assignee.fullName} />
+                      {assignee.fullName}
+                    </Option>
+                  ))}
+                </Select>
+              </div>
               <Tabs className="px-6">
                 {hashes.map(h => (
                   <TabItem asChild active={hash === h.hash} key={h.hash}>
@@ -451,6 +512,11 @@ export function TasksCard({ tasks, connectionId, canReorder, refetch }: Props) {
                         );
                       })
                   : displayTasks.map(({ node }) => renderTaskRow(node))}
+                {filteredTasks.length === 0 && (
+                  <p className="text-center py-6 text-txt-secondary">
+                    {__("No tasks match this assignee")}
+                  </p>
+                )}
               </div>
             </Card>
           )}

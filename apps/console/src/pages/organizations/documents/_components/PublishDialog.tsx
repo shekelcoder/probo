@@ -169,7 +169,7 @@ export function PublishDialog({
         toast({
           title: __("Success"),
           description: !minor && data.approverIds.length > 0
-            ? __("Approval requested successfully.")
+            ? __("Review requested successfully.")
             : __("Document published successfully."),
           variant: "success",
         });
@@ -212,14 +212,14 @@ export function PublishDialog({
             </div>
             <div>
               <p className="text-xs text-txt-secondary mb-3">
-                {__("Approvers will receive an email and the document will be published as a major version once all have approved. Remove all approvers to publish directly as major.")}
+                {__("Reviewers will receive an email and the document will enter review. Remove all reviewers to publish directly as major.")}
               </p>
               <PeopleMultiSelectField
                 name="approverIds"
-                label={__("Approvers")}
+                label={__("Reviewers")}
                 control={control}
                 organizationId={organizationId}
-                placeholder={__("Add approvers...")}
+                placeholder={__("Add reviewers...")}
               />
             </div>
           </div>
@@ -240,7 +240,7 @@ export function PublishDialog({
             onClick={() => { minorRef.current = false; }}
             disabled={isPublishing}
           >
-            {hasApprovers ? __("Request approval") : __("Publish as major")}
+            {hasApprovers ? __("Request review") : __("Publish as major")}
           </Button>
         </DialogFooter>
       </form>

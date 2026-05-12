@@ -113,7 +113,7 @@ export function DocumentListItem(props: {
 
   const statusLabel = {
     DRAFT: __("Draft"),
-    PENDING_APPROVAL: __("Pending approval"),
+    PENDING_APPROVAL: __("In review"),
     PUBLISHED: __("Published"),
   } as const;
 

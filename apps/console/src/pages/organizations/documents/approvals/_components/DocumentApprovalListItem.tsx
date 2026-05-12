@@ -101,7 +101,7 @@ export function DocumentApprovalListItem(props: {
           </Button>
         )}
         {isPending && !decision.canApprove && !decision.canReject && (
-          <Badge variant="warning">{__("Pending")}</Badge>
+          <Badge variant="warning">{__("Pending review")}</Badge>
         )}
         {isVoided && (
           <Badge variant="neutral">{__("Voided")}</Badge>

@@ -35,6 +35,7 @@ const tasksQuery = graphql`
           edges @required(action: THROW) {
             node {
               ...TasksCard_task
+              ...TasksCard_assigneeTask
               ...TaskFormDialogFragment
               ...TasksCard_TaskRowFragment
             }

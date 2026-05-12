@@ -100,9 +100,9 @@ export function DocumentApprovalList(props: {
         }),
       {
         message: __(
-          "This will void the current approval request and return the version to draft. This action cannot be undone.",
+          "This will cancel the current review request and return the version to draft. This action cannot be undone.",
         ),
-        label: __("Void approval"),
+        label: __("Cancel review"),
         variant: "danger",
       },
     );
@@ -116,7 +116,7 @@ export function DocumentApprovalList(props: {
   } as const;
 
   const statusLabel = {
-    PENDING: __("Pending"),
+    PENDING: __("In review"),
     APPROVED: __("Approved"),
     REJECTED: __("Rejected"),
     VOIDED: __("Voided"),
@@ -145,7 +145,7 @@ export function DocumentApprovalList(props: {
       {edges.length === 0
         ? (
             <div className="text-sm text-txt-secondary text-center py-8">
-              {__("No approval decisions yet.")}
+              {__("No review decisions yet.")}
             </div>
           )
         : (

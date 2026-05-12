@@ -138,14 +138,14 @@ export function PublishStatementOfApplicabilityDialog({
         <DialogContent padded>
           <div className="space-y-4">
             <p className="text-sm text-txt-secondary">
-              {__("Select approvers to request approval before publishing, or publish directly without approvers.")}
+              {__("Select reviewers to request review before publishing, or publish directly without reviewers.")}
             </p>
             <PeopleMultiSelectField
               name="approverIds"
-              label={__("Approvers")}
+              label={__("Reviewers")}
               control={control}
               organizationId={organizationId}
-              placeholder={__("Add approvers...")}
+              placeholder={__("Add reviewers...")}
             />
           </div>
         </DialogContent>
@@ -165,7 +165,7 @@ export function PublishStatementOfApplicabilityDialog({
             onClick={() => { minorRef.current = false; }}
             disabled={isPublishing}
           >
-            {hasApprovers ? __("Request approval") : __("Publish")}
+            {hasApprovers ? __("Request review") : __("Publish")}
           </Button>
         </DialogFooter>
       </form>

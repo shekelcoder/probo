@@ -177,12 +177,12 @@ export function CreateDocumentDialog({ trigger, connection }: CreateDocumentDial
               </ControlledField>
             </PropertyRow>
 
-            <PropertyRow label={__("Approvers")}>
+            <PropertyRow label={__("Reviewers")}>
               <PeopleMultiSelectField
                 name="defaultApproverIds"
                 control={control}
                 organizationId={organizationId}
-                placeholder={__("Add approvers...")}
+                placeholder={__("Add reviewers...")}
               />
             </PropertyRow>
 

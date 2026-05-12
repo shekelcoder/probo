@@ -266,14 +266,14 @@ export function DocumentDetailsCard(props: {
         setIsEditingApprovers(false);
         toast({
           title: __("Success"),
-          description: __("Approvers updated successfully"),
+          description: __("Reviewers updated successfully"),
           variant: "success",
         });
       },
       onError: () => {
         toast({
           title: __("Error"),
-          description: __("Failed to update approvers"),
+          description: __("Failed to update reviewers"),
           variant: "error",
         });
       },
@@ -380,7 +380,7 @@ export function DocumentDetailsCard(props: {
         {isLatestVersion && (
           <div>
             <div className="text-xs text-txt-tertiary font-semibold mb-1">
-              {__("Approvers")}
+              {__("Reviewers")}
             </div>
             {isEditingApprovers
               ? (
@@ -395,7 +395,7 @@ export function DocumentDetailsCard(props: {
                           fullName: a.fullName,
                           emailAddress: a.emailAddress,
                         }))}
-                        placeholder={__("Add approvers...")}
+                        placeholder={__("Add reviewers...")}
                       />
                     </div>
                     <Button

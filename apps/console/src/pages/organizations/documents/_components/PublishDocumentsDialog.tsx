@@ -133,8 +133,8 @@ export function PublishDocumentsDialog({
             <div className="flex items-start gap-2 rounded-lg bg-bg-warning/10 border border-border-warning p-3">
               <IconWarning size={16} className="text-txt-warning shrink-0 mt-0.5" />
               <div className="text-sm text-txt-warning space-y-1">
-                <p>{__("Publishing as major will request approval for documents that have default approvers configured. Approvers will receive an email notification.")}</p>
-                <p>{__("Documents already published and pending approval will be skipped.")}</p>
+                <p>{__("Publishing as major will request review for documents that have default reviewers configured. Reviewers will receive an email notification.")}</p>
+                <p>{__("Documents already published and pending review will be skipped.")}</p>
               </div>
             </div>
             <div>

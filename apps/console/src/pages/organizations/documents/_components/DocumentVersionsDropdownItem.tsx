@@ -79,7 +79,7 @@ export function DocumentVersionsDropdownItem(props: {
               )}
               {version.status === "PENDING_APPROVAL" && (
                 <Badge variant="warning" size="sm">
-                  {__("Pending approval")}
+                  {__("In review")}
                 </Badge>
               )}
             </div>

@@ -146,11 +146,48 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
   const isLatestVersion = currentVersion.id === lastVersion?.id;
   const isPendingApproval = currentVersion.status === "PENDING_APPROVAL";
   const isDraft = currentVersion.status === "DRAFT";
-  const isPublished = currentVersion.status === "PUBLISHED";
   const isGenerated = document.writeMode === "GENERATED";
   const isEditable = isLatestVersion && !isPendingApproval;
   const lastQuorum = currentVersion.approvalQuorums?.edges?.[0]?.node ?? null;
   const hasApprovals = lastQuorum != null;
+  const signatureCount = currentVersion.signatures?.totalCount ?? 0;
+  const signedSignatureCount = currentVersion.signedSignatures?.totalCount ?? 0;
+  const needsSignatures = signatureCount > 0 && signedSignatureCount < signatureCount;
+
+  const workflowLabel = currentVersion.status === "PUBLISHED"
+    ? (needsSignatures ? __("Awaiting signatures") : __("Published"))
+    : currentVersion.status === "PENDING_APPROVAL"
+      ? (lastQuorum?.status === "REJECTED" ? __("Review rejected") : __("In review"))
+      : __("Draft");
+
+  const workflowBadgeVariant = currentVersion.status === "PUBLISHED"
+    ? (needsSignatures ? "warning" : "success")
+    : currentVersion.status === "PENDING_APPROVAL"
+      ? (lastQuorum?.status === "REJECTED" ? "danger" : "warning")
+      : "highlight";
+
+  const stepState = {
+    draft: currentVersion.status === "DRAFT"
+      ? "active"
+      : "done",
+    review: currentVersion.status === "DRAFT"
+      ? "pending"
+      : lastQuorum?.status === "PENDING"
+        ? "active"
+        : lastQuorum?.status === "REJECTED"
+          ? "blocked"
+          : "done",
+    approval: currentVersion.status === "PUBLISHED"
+      ? "done"
+      : lastQuorum?.status === "APPROVED"
+        ? "done"
+        : lastQuorum?.status === "REJECTED"
+          ? "blocked"
+          : "pending",
+    signatures: currentVersion.status === "PUBLISHED"
+      ? (needsSignatures ? "active" : "done")
+      : "pending",
+  } as const;
 
   const currentTab = location.pathname.split("/").at(-1);
 
@@ -231,10 +268,8 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
           )}
         >
           {isGenerated && <Badge variant="neutral">{__("Generated")}</Badge>}
-          <Badge
-            variant={currentVersion.status === "PUBLISHED" ? "success" : currentVersion.status === "PENDING_APPROVAL" ? "warning" : "highlight"}
-          >
-            {currentVersion.status === "PUBLISHED" ? __("Published") : currentVersion.status === "PENDING_APPROVAL" ? __("Pending approval") : __("Draft")}
+          <Badge variant={workflowBadgeVariant}>
+            {workflowLabel}
           </Badge>
         </PageHeader>
 
@@ -247,6 +282,65 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
           onDocumentUpdated={handleDocumentUpdated}
         />
 
+        <div className="border border-border-solid rounded-lg p-4 space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="space-y-1">
+              <h3 className="text-sm font-medium text-txt-primary">{__("Workflow")}</h3>
+              <p className="text-xs text-txt-secondary">
+                {__("Draft, review, approval, and signatures in one view.")}
+              </p>
+            </div>
+            <Badge variant={workflowBadgeVariant}>
+              {workflowLabel}
+            </Badge>
+          </div>
+
+          <div className="grid gap-3 md:grid-cols-4">
+            {[
+              { key: "draft", label: __("Draft"), state: stepState.draft },
+              { key: "review", label: __("Review"), state: stepState.review },
+              { key: "approval", label: __("Approval"), state: stepState.approval },
+              { key: "signatures", label: __("Signatures"), state: stepState.signatures },
+            ].map(step => (
+              <div
+                key={step.key}
+                className="rounded-md border border-border-solid p-3 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-medium text-txt-primary">{step.label}</span>
+                  <Badge
+                    variant={
+                      step.state === "active"
+                        ? "highlight"
+                        : step.state === "done"
+                          ? "success"
+                          : step.state === "blocked"
+                            ? "danger"
+                            : "neutral"
+                    }
+                  >
+                    {step.state === "active"
+                      ? __("Active")
+                      : step.state === "done"
+                        ? __("Done")
+                        : step.state === "blocked"
+                          ? __("Blocked")
+                          : __("Pending")}
+                  </Badge>
+                </div>
+                <p className="text-xs text-txt-secondary">
+                  {step.key === "review" && lastQuorum?.status === "PENDING" && __("Waiting for reviewer decisions.")}
+                  {step.key === "review" && lastQuorum?.status === "REJECTED" && __("Review was rejected and the version returned to draft.")}
+                  {step.key === "approval" && lastQuorum?.status === "APPROVED" && __("Approval quorum completed.")}
+                  {step.key === "signatures" && currentVersion.status === "PUBLISHED" && needsSignatures && __("Signature requests are active.")}
+                  {step.key === "signatures" && currentVersion.status === "PUBLISHED" && !needsSignatures && __("All signature requests are complete.")}
+                  {step.key === "draft" && currentVersion.status === "DRAFT" && __("The version is still editable.")}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <Tabs>
           <TabLink to={`${urlPrefix}/preview`}>{__("Preview")}</TabLink>
           <TabLink to={`${urlPrefix}/description`}>{__("Description")}</TabLink>
@@ -256,7 +350,7 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
           </TabLink>
           {hasApprovals && (
             <TabLink to={`${urlPrefix}/approvals`}>
-              {__("Approvals")}
+              {__("Review")}
               <TabBadge>
                 {lastQuorum?.status === "REJECTED"
                   ? __("Rejected")
@@ -264,7 +358,7 @@ export function DocumentLayout(props: { queryRef: PreloadedQuery<DocumentLayoutQ
               </TabBadge>
             </TabLink>
           )}
-          {isPublished && (
+          {currentVersion.status === "PUBLISHED" && (
             <TabLink to={`${urlPrefix}/signatures`}>
               {__("Signatures")}
               <TabBadge>
